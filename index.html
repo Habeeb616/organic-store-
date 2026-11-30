@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>🥛 Organic Dairy & 🥬 Vegetables</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header style="display: flex; justify-content: space-between; align-items: center; padding: 10px 20px;">
+    <button id="themeBtn" onclick="toggleDarkMode()">🌙 Dark Mode</button>
+    <button onclick="handleLogout()" style="background: #ff4444; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; font-weight: bold;">
+        Logout 🚪
+    </button>
+</header>
+    <h1 onclick="handleLogoClick()" style="cursor: pointer; user-select: none; text-align: center; margin-top: 20px;">
+        🥛 Organic Dairy & 🥬 Vegetables
+    </h1>
+
+    <section id="userDashboard" class="dashboard-container">
+        <div class="welcome-header">
+            <h2>Welcome back! 👋</h2>
+            <p id="userStatusBadge" class="status-badge-active">Delivery: Active ✅</p>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="dash-card points-card">
+                <span class="dash-icon">🌟</span>
+                <h4>My Points</h4>
+                <p id="dashPoints">0</p>
+            </div>
+
+            <div class="dash-card status-card" id="dashVacationCard">
+                <span class="dash-icon">📅</span>
+                <h4>Next Delivery</h4>
+                <p id="dashNextDate">Tomorrow</p>
+            </div>
+        </div>
+
+        <div class="quick-actions">
+            <button onclick="location.href='subscriptions.html'">📅 Manage Subscriptions</button>
+            <button onclick="location.href='history.html'">📜 View My Bills</button>
+        </div>
+    </section>
+
+    <header>
+        <p style="text-align: center;">Fresh, Pure, Organic – Delivered Daily</p>
+        <button onclick="location.href='cart.html'" class="cart-btn" style="display: block; margin: 10px auto;">🛒 Cart (<span id="cartCount">0</span>)</button>
+    </header>
+
+    <div id="adminModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.95); z-index:10000; color:white; overflow-y:auto; padding:20px; font-family:sans-serif;">
+        <div style="max-width:600px; margin:auto;">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #444; padding-bottom:10px;">
+                <h2>🛠️ Khushi Dairy Admin</h2>
+                <button onclick="toggleAdmin(false)" style="background:#ff4444; color:white; border:none; padding:8px 15px; border-radius:5px; cursor:pointer; font-weight:bold;">Close ×</button>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px;">
+                <div style="background: #1e3a8a; padding: 15px; border-radius: 10px; text-align: center;">
+                    <small>Total Revenue</small>
+                    <h2 id="adminTotalRevenue">₹0</h2>
+                </div>
+                <div style="background: #064e3b; padding: 15px; border-radius: 10px; text-align: center;">
+                    <small>Discounts Given</small>
+                    <h2 id="adminTotalDiscount">₹0</h2>
+                </div>
+            </div>
+
+            <div style="margin-top:20px; background:#4338ca; padding:15px; border-radius:10px; border: 1px solid #6366f1;">
+                <h3 style="margin-top:0;">📋 Today's Packing List</h3>
+                <div id="adminPackingList" style="background:rgba(255,255,255,0.1); padding:10px; border-radius:5px; font-family:monospace;">
+                    Loading today's requirements...
+                </div>
+            </div>
+
+            <div style="margin-top:20px; background:#222; padding:15px; border-radius:10px; border: 1px solid #444;">
+                <h3>User Profile</h3>
+                <p><strong>Last Login:</strong> <span id="adminLastLogin" style="color: #60a5fa;">---</span></p>
+                <p><strong>Current Points:</strong> <span id="adminUserPoints">0</span></p>
+            </div>
+
+            <div style="margin-top:20px; background:#333; padding:15px; border-radius:10px; border: 1px solid #555;">
+                <h3>📦 Inventory Management</h3>
+                <div id="adminInventoryList" style="max-height: 250px; overflow-y: auto; background: #222; padding: 10px;"></div>
+            </div>
+
+            <div style="margin-top:20px;">
+                <h3>Order History</h3>
+                <div id="adminOrderLogs" style="background:#fff; color:#333; padding:10px; border-radius:5px; max-height:300px; overflow-y:auto;">
+                    No orders found.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section class="search-container" style="text-align: center; padding: 10px;">
+        <input type="text" id="searchInput" placeholder="🔍 Search..." onkeyup="handleSearch()" style="width: 80%; padding: 10px; border-radius: 5px;">
+    </section>
+
+    <main id="productList" class="products"></main>
+
+    <script src="js/products.js"></script>
+    <script src="js/cart-utils.js"></script>
+    <script src="js/index.js"></script>
+
+    <script>
+        function updateDashboard() {
+            const points = localStorage.getItem("dairy_points") || 0;
+            document.getElementById("dashPoints").innerText = points;
+            
+            const vacation = JSON.parse(localStorage.getItem("dairy_vacation"));
+            const statusBadge = document.getElementById("userStatusBadge");
+            if (vacation && vacation.active) {
+                statusBadge.innerText = "Delivery: Paused 🌴";
+                statusBadge.className = "status-badge-paused";
+            } else {
+                statusBadge.innerText = "Delivery: Active ✅";
+                statusBadge.className = "status-badge-active";
+            }
+        }
+        document.addEventListener("DOMContentLoaded", updateDashboard);
+    </script>
+</body>
+</html>

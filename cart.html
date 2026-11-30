@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>🛒 Your Cart</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <h1>🛒 Your Cart</h1>
+        <button onclick="location.href='index.html'">← Continue Shopping</button>
+    </header>
+
+    <section class="delivery">
+        <label><input type="radio" name="delivery" value="delivery" checked> 🚚 Home Delivery</label>
+        <label><input type="radio" name="delivery" value="pickup"> 🏪 Pickup</label>
+    </section>
+
+    <section class="area" style="background: #f9f9f9; padding: 15px; border-radius: 10px; margin: 10px;">
+        <h4 style="margin-top:0;">📍 Delivery Details</h4>
+        
+        <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+            <input type="number" id="pincodeInput" placeholder="Enter Pincode" 
+                   style="flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+            <button onclick="checkPincode()" 
+                    style="background: #4CAF50; color: white; border: none; padding: 10px; border-radius: 5px; cursor: pointer; font-weight: bold;">
+                Verify
+            </button>
+        </div>
+        <p id="pincodeStatus" style="font-size: 0.8rem; margin: 5px 0;"></p>
+
+        <select id="area" style="width: 100%; padding: 10px; border-radius: 5px; margin-bottom: 10px; display: none;">
+            <option value="">Select Delivery Area</option>
+            <option value="Area 1">Area 1 (Main City)</option>
+            <option value="Area 2">Area 2 (Outskirts)</option>
+        </select>
+
+        <button onclick="getLocation()" id="locationBtn" style="width: 100%; background: #25D366; color: white; border: none; padding: 10px; border-radius: 5px; cursor: pointer; font-weight: bold;">
+            📍 Share My GPS Location
+        </button>
+        <p id="locationStatus" style="font-size: 0.75rem; color: green; margin-top:5px;"></p>
+    </section>
+
+    <main id="cartItems"></main>
+
+    <div id="redeemBox" style="margin: 15px; padding: 15px; border: 1px dashed #4CAF50; border-radius: 8px; text-align: center;">
+        <p style="margin-bottom: 10px;">Use your points for a discount?</p>
+        <button onclick="applyPoints()" id="redeemBtn" class="add-btn" style="padding: 10px 20px;">
+            Redeem <span id="availPoints">0</span> Points
+        </button>
+    </div>
+
+    <section class="cart-summary">
+        <p id="subtotal"></p>
+        <p id="deliveryCharge"></p>
+        <hr>
+        <h2 id="total"></h2>
+        <button class="whatsapp-btn" id="whatsappBtn" onclick="orderWhatsApp()" style="opacity: 0.5;" disabled>
+            📲 Order via WhatsApp
+        </button>
+    </section>
+
+    <a href="https://wa.me/917411110984?text=Hi! I have a question about your products." 
+       class="floating-contact" target="_blank">
+        <div class="chat-bubble">
+            <span class="chat-text">Chat with us</span>
+            <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WhatsApp">
+        </div>
+    </a>
+
+    <script src="js/products.js"></script>
+    <script src="js/cart-utils.js"></script>
+    <script src="js/cart.js"></script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>📜 Order History - Khushi Dairy</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        /* Extra styles for the history cards */
+        .history-container { padding: 20px; max-width: 600px; margin: 0 auto; }
+        .history-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        .history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .status-badge {
+            background: var(--sub-bg);
+            color: var(--accent-green);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            border: 1px solid var(--accent-green);
+        }
+        .history-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border-color);
+        }
+        .reorder-btn { background: var(--accent-green); color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        .download-btn { background: #555; color: white; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-right: 5px; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>📜 My Orders</h1>
+        <button onclick="location.href='index.html'">← Back to Shop</button>
+    </header>
+
+    <main id="historyList" class="history-container"></main>
+
+    <script src="js/products.js"></script>
+    <script>
+        const historyList = document.getElementById("historyList");
+        const history = JSON.parse(localStorage.getItem("organic_history")) || [];
+
+        function renderHistory() {
+            if (history.length === 0) {
+                historyList.innerHTML = `
+                    <div style="text-align:center; padding:50px;">
+                        <p>No past orders found yet. 🛍️</p>
+                        <button class="add-btn" onclick="location.href='index.html'">Go to Shop</button>
+                    </div>`;
+                return;
+            }
+
+            historyList.innerHTML = "";
+            history.forEach((order, index) => {
+                let itemsHtml = order.items.map(i => `
+                    <div style="display:flex; justify-content:space-between; margin-bottom:5px; font-size:0.9rem;">
+                        <span>${i.name} x ${i.qty} ${i.freq && i.freq !== 'once' ? '<small style="color:#4CAF50;">('+i.freq+')</small>' : ''}</span>
+                        <span>₹${i.price}</span>
+                    </div>
+                `).join('');
+
+                historyList.innerHTML += `
+                <div class="history-card">
+                    <div class="history-header">
+                        <small>📅 ${order.date}</small>
+                        <span class="status-badge">${order.type === 'delivery' ? '🚚 Delivery' : '🏪 Pickup'}</span>
+                    </div>
+                    <hr style="border:0; border-top:1px dashed #ccc; margin:10px 0;">
+                    <div class="history-items">${itemsHtml}</div>
+                    <div class="history-footer">
+                        <p><strong>Total: ₹${order.total}</strong></p>
+                        <div style="display:flex; gap:10px;">
+                            <button class="download-btn" onclick="downloadInvoice(${index})">📥 PDF</button>
+                            <button class="reorder-btn" onclick="reorderNow(${index})">🔄 Repeat</button>
+                        </div>
+                    </div>
+                </div>`;
+            });
+        }
+
+        function downloadInvoice(index) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            const order = history[index];
+
+            // --- Invoice Header ---
+            doc.setFontSize(22);
+            doc.setTextColor(76, 175, 80); 
+            doc.text("KHUSHI DAIRY", 20, 20);
+            
+            doc.setFontSize(10);
+            doc.setTextColor(100);
+            doc.text("Fresh, Pure, Organic – Delivered Daily", 20, 26);
+            doc.text(`Date: ${order.date}`, 20, 32);
+            doc.text(`Order Type: ${order.type ? order.type.toUpperCase() : 'N/A'}`, 20, 38);
+
+            // --- Table Header ---
+            doc.setDrawColor(200);
+            doc.line(20, 45, 190, 45);
+            doc.setFont(undefined, 'bold');
+            doc.text("Item Name", 25, 52);
+            doc.text("Qty", 120, 52);
+            doc.text("Price", 160, 52);
+            doc.line(20, 55, 190, 55);
+
+            // --- Items List ---
+            doc.setFont(undefined, 'normal');
+            let y = 62;
+            order.items.forEach((item) => {
+                doc.text(item.name, 25, y);
+                doc.text(item.qty.toString(), 122, y);
+                doc.text(`Rs. ${item.price}`, 162, y);
+                y += 10;
+            });
+
+            // --- Total ---
+            doc.line(20, y, 190, y);
+            doc.setFont(undefined, 'bold');
+            doc.setFontSize(14);
+            doc.text(`Grand Total: Rs. ${order.total}`, 130, y + 10);
+
+            // --- Footer ---
+            doc.setFontSize(10);
+            doc.setFont(undefined, 'italic');
+            doc.text("Thank you for choosing Khushi Dairy!", 70, y + 30);
+
+            doc.save(`Khushi_Dairy_Invoice_${index + 1}.pdf`);
+        }
+
+        function reorderNow(index) {
+            const selectedOrder = history[index];
+            const newCart = selectedOrder.items.map(item => {
+                const originalProduct = products.find(p => p.name === item.name);
+                return {
+                    id: originalProduct ? originalProduct.id : null,
+                    qty: item.qty,
+                    frequency: item.freq || "once"
+                };
+            }).filter(item => item.id !== null);
+
+            localStorage.setItem("organic_cart", JSON.stringify(newCart));
+            alert("Items added to cart!");
+            window.location.href = 'cart.html';
+        }
+
+        renderHistory();
+    </script>
+</body>
+</html>

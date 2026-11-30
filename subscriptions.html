@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>📅 My Subscriptions - Khushi Dairy</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <h1>📅 My Active Subscriptions</h1>
+        <button onclick="location.href='index.html'">← Back to Shop</button>
+    </header>
+
+    <main id="subscriptionList" class="history-container">
+        </main>
+
+    <section class="calendar-preview">
+        <h3>Upcoming Deliveries</h3>
+        <div id="deliveryCalendar" class="calendar-grid"></div>
+    </section>
+
+    <script src="js/products.js"></script>
+    <script>
+        function generateCalendarPreview() {
+    const grid = document.getElementById("deliveryCalendar");
+    const today = new Date();
+    grid.innerHTML = "";
+
+    for (let i = 1; i <= 7; i++) {
+        const futureDate = new Date();
+        futureDate.setDate(today.getDate() + i);
+        const dayName = futureDate.toLocaleDateString('en-US', { weekday: 'short' });
+        
+        // Example logic: Highlight every day if 'Daily' sub is active
+        grid.innerHTML += `
+            <div class="calendar-day">
+                <span>${dayName}</span>
+                <strong>${futureDate.getDate()}</strong>
+                <div class="delivery-dot"></div>
+            </div>`;
+    }
+}
+        const subList = document.getElementById("subscriptionList");
+        const history = JSON.parse(localStorage.getItem("organic_history")) || [];
+
+        function renderSubscriptions() {
+            // Filter orders that have items with a frequency other than 'once'
+            const activeSubs = [];
+            history.forEach(order => {
+                order.items.forEach(item => {
+                    if (item.freq && item.freq !== 'once') {
+                        activeSubs.push({ ...item, date: order.date });
+                    }
+                });
+            });
+
+            if (activeSubs.length === 0) {
+                subList.innerHTML = "<p class='empty-cart'>No active subscriptions found. Start one in the shop!</p>";
+                return;
+            }
+
+            subList.innerHTML = activeSubs.map(sub => `
+                <div class="cart-item" style="border-left: 5px solid #2ecc71;">
+                    <h3>${sub.name}</h3>
+                    <p><strong>Frequency:</strong> ${sub.freq.toUpperCase()}</p>
+                    <p><strong>Quantity:</strong> ${sub.qty}</p>
+                    <p><small>Started on: ${sub.date}</small></p>
+                    <button class="add-btn" style="background: #e74c3c;" onclick="cancelSub('${sub.name}')">❌ Pause Subscription</button>
+                </div>
+                <div id="vacationSection" style="background: #e8f5e9; border: 2px dashed #4CAF50; padding: 20px; margin: 15px; border-radius: 12px;">
+    <h3 style="margin-top: 0; color: #2e7d32;">🌴 Vacation Mode</h3>
+    <p style="font-size: 0.9rem; margin-bottom: 15px;">Pause all daily/weekly deliveries while you are away.</p>
+    
+    <div style="display: flex; flex-direction: column; gap: 10px;">
+        <label>Start Date: <input type="date" id="pauseStart" style="padding: 8px; border-radius: 5px; border: 1px solid #ccc;"></label>
+        <label>Resume Date: <input type="date" id="pauseEnd" style="padding: 8px; border-radius: 5px; border: 1px solid #ccc;"></label>
+        
+        <button onclick="setVacation()" style="background: #4CAF50; color: white; border: none; padding: 12px; border-radius: 6px; font-weight: bold; cursor: pointer;">
+            Confirm Pause
+        </button>
+        <button onclick="clearVacation()" id="clearVacBtn" style="background: #f44336; color: white; border: none; padding: 10px; border-radius: 6px; display: none; cursor: pointer;">
+            Cancel Vacation Mode
+        </button>
+    </div>
+</div>
+            `).join('');
+        }
+
+        renderSubscriptions();
+    </script>
+<script src="js/products.js"></script>
+    <script src="js/subscriptions.js"></script>
+</body>
+</html>
